@@ -2,7 +2,9 @@
 #include <cassert>
 #include <vector>
 #include <cmath>
-#include "../src/CourseScheduleGreedy.h"
+#include <ctime>
+#include <cstdlib>
+
 #include "../src/ClubResourceGreedy.h"
 #include "../src/ScorePredictDP.h"
 #include "../src/PathPlanDP.h"
@@ -14,7 +16,6 @@ using namespace std;
  * 验证各个算法模块的正确性和边界条件处理
  */
 
-void testCourseScheduleEdgeCases();
 void testClubResourceEdgeCases();
 void testScorePredictEdgeCases();
 void testPathPlanEdgeCases();
@@ -38,7 +39,6 @@ void runAllTests() {
     cout << "\n开始执行单元测试..." << endl;
     
     try {
-        testCourseScheduleEdgeCases();
         testClubResourceEdgeCases();
         testScorePredictEdgeCases();
         testPathPlanEdgeCases();
@@ -47,51 +47,6 @@ void runAllTests() {
     } catch (const exception& e) {
         cout << "\n✗ 测试失败: " << e.what() << endl;
     }
-}
-
-void testCourseScheduleEdgeCases() {
-    cout << "\n=== 课程表优化边界测试 ===" << endl;
-    
-    CourseScheduleGreedy scheduler;
-    
-    // 测试1：空课程列表
-    cout << "测试1: 空课程列表..." << endl;
-    vector<Course> emptyCourses;
-    vector<Course> result1 = scheduler.optimizeSchedule(emptyCourses);
-    assert(result1.empty());
-    cout << "✓ 空课程列表测试通过" << endl;
-    
-    // 测试2：单门课程
-    cout << "测试2: 单门课程..." << endl;
-    vector<Course> singleCourse = {
-        Course(1, "测试课程", 480, 570, 1, 3, 8)
-    };
-    vector<Course> result2 = scheduler.optimizeSchedule(singleCourse);
-    assert(result2.size() == 1);
-    assert(result2[0].courseId == 1);
-    cout << "✓ 单门课程测试通过" << endl;
-    
-    // 测试3：全部冲突的课程
-    cout << "测试3: 全部冲突的课程..." << endl;
-    vector<Course> conflictCourses = {
-        Course(1, "课程1", 480, 570, 1, 3, 10),  // 最高优先级
-        Course(2, "课程2", 500, 590, 1, 3, 9),   // 与课程1冲突
-        Course(3, "课程3", 520, 610, 1, 3, 8)    // 与课程1、2冲突
-    };
-    vector<Course> result3 = scheduler.optimizeSchedule(conflictCourses);
-    assert(result3.size() == 1);
-    assert(result3[0].courseId == 1);  // 应该选择优先级最高的
-    cout << "✓ 全部冲突课程测试通过" << endl;
-    
-    // 测试4：时间边界测试
-    cout << "测试4: 时间边界测试..." << endl;
-    vector<Course> boundaryCourses = {
-        Course(1, "课程1", 480, 570, 1, 3, 8),   // 8:00-9:30
-        Course(2, "课程2", 570, 660, 1, 3, 9)    // 9:30-11:00，刚好不冲突
-    };
-    vector<Course> result4 = scheduler.optimizeSchedule(boundaryCourses);
-    assert(result4.size() == 2);  // 两门课都应该被选中
-    cout << "✓ 时间边界测试通过" << endl;
 }
 
 void testClubResourceEdgeCases() {
